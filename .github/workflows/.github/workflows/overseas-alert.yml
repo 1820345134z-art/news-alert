@@ -1,0 +1,44 @@
+name: Overseas News Alert
+
+# 每2小时扫描一次海外重大新闻，标红推送到微信
+# GitHub Actions 在美国服务器运行，不需要用户电脑开机
+on:
+  schedule:
+    # UTC 时间。北京时间 = UTC+8
+    # UTC 奇数小时 = 北京 9:00 / 11:00 / 13:00 ... / 次日 7:00
+    # 覆盖：A股开盘前30分钟(北京9:00)、A股盘中、美股盘中(北京21:30-次日4:00)
+    - cron: '0 1,3,5,7,9,11,13,15,17,19,21,23 * * *'
+  workflow_dispatch:
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install requests
+
+      # 恢复上次的去重记录（用 cache，不需要额外权限）
+      - name: Restore alert state
+        uses: actions/cache@v4
+        with:
+          path: |
+            alert_state.json
+            alerts.log
+          key: alert-state-${{ github.run_id }}
+          restore-keys: |
+            alert-state-
+
+      - name: Scan news and push
+        env:
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          SERVERCHAN_KEY: ${{ secrets.SERVERCHAN_KEY }}
+        run: python scanner.py --once
