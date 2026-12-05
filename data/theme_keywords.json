@@ -1,0 +1,80 @@
+{
+  "feeds": [
+    {"name": "The Rundown AI", "url": "https://www.therundown.ai/feed", "note": "日更，北京18:00左右"}
+  ],
+  "_说明": "stocks 分三层：core=有产品/有订单/有验证；related=同板块但非核心受益；concept=概念联动。未分层的主题仍用 seed_stocks。关键词匹配：标题/摘要/正文前2000字命中记2分，仅正文深处需>=3次才记1分，总分>=2算命中。",
+  "themes": {
+    "量子科技": {
+      "keywords": ["post-quantum", "quantum", "qubit", "pqc", "量子"],
+      "stocks": {
+        "core": {"688489": "三未信安", "603232": "格尔软件", "003029": "吉大正元", "300579": "数字认证"},
+        "related": {"002268": "电科网安", "688030": "山石网科", "688651": "盛邦安全"},
+        "concept": {"688027": "国盾量子", "300520": "科大国创"}
+      }
+    },
+    "人形机器人": {
+      "keywords": ["humanoid", "optimus", "robotics", "robotaxi", "机器人", "具身智能"],
+      "stocks": {
+        "core": {"601689": "拓普集团", "002050": "三花智控", "688017": "绿的谐波", "603667": "五洲新春"},
+        "related": {"002472": "双环传动", "603728": "鸣志电器"},
+        "concept": {"300607": "拓斯达", "688165": "埃夫特", "300946": "恒而达", "300695": "兆丰股份"}
+      }
+    },
+    "存储芯片": {
+      "keywords": ["dram", "nand", "hbm", "memory chip", "存储芯片", "存储涨价"],
+      "stocks": {
+        "core": {"603986": "兆易创新", "301308": "江波龙", "688525": "佰维存储", "688008": "澜起科技", "300223": "北京君正"},
+        "related": {"000021": "深科技", "600667": "太极实业", "300475": "香农芯创", "688766": "普冉股份", "001309": "德明利"},
+        "concept": {"002156": "通富微电", "002185": "华天科技"}
+      }
+    },
+    "算力": {
+      "keywords": ["gpu", "data center", "nvidia", "ai chip", "accelerator", "compute cluster", "算力"],
+      "stocks": {
+        "core": {"300308": "中际旭创", "300502": "新易盛", "300394": "天孚通信", "002463": "沪电股份", "300476": "胜宏科技", "601138": "工业富联"},
+        "related": {"000977": "浪潮信息", "002837": "英维克", "002851": "麦格米特", "600183": "生益科技", "002281": "光迅科技", "688668": "鼎通科技"},
+        "concept": {"688256": "寒武纪", "688041": "海光信息"}
+      }
+    },
+    "网络安全": {
+      "keywords": ["cybersecurity", "cyberattack", "data breach", "ransomware", "encryption", "zero-day", "网络安全"],
+      "stocks": {
+        "core": {"688030": "山石网科", "002268": "电科网安", "688023": "安恒信息"},
+        "related": {"002439": "启明星辰", "300229": "拓尔思"},
+        "concept": {"000555": "神州信息", "600198": "大唐电信"}
+      }
+    },
+    "共封装光学(CPO)": {
+      "keywords": ["cpo", "co-packaged", "silicon photonics", "光模块", "optical interconnect"],
+      "seed_stocks": {"300308": "中际旭创", "300394": "天孚通信", "002281": "光迅科技"}
+    },
+    "半导体": {
+      "keywords": ["semiconductor", "tsmc", "foundry", "lithography", "wafer fab", "半导体", "晶圆"],
+      "seed_stocks": {"688981": "中芯国际", "688012": "中微公司", "002371": "北方华创"}
+    },
+    "固态电池": {
+      "keywords": ["solid-state battery", "solid state battery", "固态电池", "lithium-metal"],
+      "seed_stocks": {"300014": "亿纬锂能", "002074": "国轩高科", "300750": "宁德时代"}
+    },
+    "稀土永磁": {
+      "keywords": ["rare earth", "neodymium", "稀土", "永磁"],
+      "seed_stocks": {"600111": "北方稀土", "000831": "中国稀土", "600392": "盛和资源"}
+    },
+    "商业航天": {
+      "keywords": ["spacex", "rocket launch", "satellite", "launch vehicle", "商业航天"],
+      "seed_stocks": {"600879": "航天电子", "002025": "航天电器", "688568": "中科星图"}
+    },
+    "可控核聚变": {
+      "keywords": ["nuclear fusion", "tokamak", "fusion reactor", "核聚变"],
+      "seed_stocks": {"688122": "西部超导", "600456": "宝钛股份", "002318": "久立特材"}
+    },
+    "创新药": {
+      "keywords": ["fda approval", "clinical trial", "biotech", "新药", "创新药"],
+      "seed_stocks": {"600276": "恒瑞医药", "688180": "君实生物", "300759": "康龙化成"}
+    },
+    "稳定币": {
+      "keywords": ["stablecoin", "cryptocurrency", "bitcoin", "ethereum", "digital asset", "稳定币"],
+      "seed_stocks": {"300663": "科蓝软件", "002152": "广电运通", "600570": "恒生电子"}
+    }
+  }
+}
