@@ -28,6 +28,8 @@ POOL = RISK + [BOND]
 MA, LOOKBACK, TOPK = 200, 250, 6
 LOT = 100
 COMM, SLIP = 0.00005, 0.001
+MIN_TRADE = 1000.0     # 单只差额低于 1000 元不动（省手续费与操作）
+MIN_WEIGHT = 0.02      # 或低于 2% 仓位不动
 CAPITAL = {"A": 100_000.0, "D": 300_000.0}
 
 NAMES = {"510300": "沪深300ETF", "510500": "中证500ETF", "159915": "创业板ETF", "588000": "科创50ETF",
@@ -138,10 +140,23 @@ def main() -> None:
     if state.get("cb_gate_on"):
         lines += ["⚠️ 转债闸门当前为「开」：云端不计算转债腿（按国债处理），请开机跑一次本地版核对。", ""]
     for key, w in (("A", wa), ("D", wd)):
-        capital = CAPITAL[key]
-        pos, cash, orders = rebalance(w, capital, price)
-        val = sum(n * price[c] for c, n in pos.items()) + cash
         old = {p["代码"]: p["份数"] for p in state[key].get("positions", [])}
+        # 用「当前净值」而不是固定本金做基数，避免涨跌之后权重漂移
+        nav = sum(n * price[c] for c, n in old.items() if c in price) + float(state[key].get("cash", 0.0))
+        tgt, _, _ = rebalance(w, nav, price)
+        # 最小调仓阈值：差额不到 1000 元或 2% 仓位就不动，省手续费和操作
+        pos, traded = {}, 0.0
+        for c in set(old) | set(tgt):
+            want, have = tgt.get(c, 0), old.get(c, 0)
+            diff_val = abs(want - have) * price.get(c, 0)
+            keep = have if diff_val < min(MIN_TRADE, MIN_WEIGHT * nav) else want
+            if keep > 0:
+                pos[c] = keep
+            if keep != have:
+                traded += abs(keep - have) * price.get(c, 0)
+        cost = traded * (COMM + SLIP)
+        cash = round(nav - sum(n * price[c] for c, n in pos.items()) - cost, 2)
+        val = round(sum(n * price[c] for c, n in pos.items()) + cash, 2)
         steps = []
         for c in old:
             if c not in pos:
@@ -152,8 +167,8 @@ def main() -> None:
             elif old[c] != n:
                 d = n - old[c]
                 steps.append(f"{'加' if d > 0 else '减'} {NAMES.get(c, c)}({c}) {abs(d)} 份（{old[c]} → {n}）")
-        lines += [f"**{key} {'进攻' if key == 'A' else '组合'}**：目标市值 {val:,.0f}，现金 {cash:,.0f}"]
-        lines += (["> " + s for s in steps] or ["> 目标与现仓一致，无需调仓"]) + [""]
+        lines += [f"**{key} {'进攻' if key == 'A' else '组合'}**：净值 {val:,.0f}，现金 {cash:,.0f}"]
+        lines += (["> " + s for s in steps] or ["> 与目标一致（差额不足 1000 元/2%，不动）"]) + [""]
         state[key]["positions"] = [{"代码": c, "名称": NAMES.get(c, c), "组": key,
                                     "份数": n, "现价": price[c]} for c, n in pos.items()]
         state[key]["cash"] = cash
