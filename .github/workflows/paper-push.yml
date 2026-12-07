@@ -1,0 +1,34 @@
+name: Paper Push
+
+# A/B 双模拟盘每日微信日报：北京时间 15:35（A 股 15:00 收盘后）跑一次
+# GitHub cron 走 UTC，'35 7 * * 1-5' 就是北京 15:35 的周一到周五
+on:
+  schedule:
+    - cron: '35 7 * * 1-5'
+  workflow_dispatch:          # 手动 Run workflow 用于测试 / 补跑
+
+permissions:
+  contents: write             # 需要写回状态文件，否则 git push 会被拒
+
+concurrency:
+  group: paper-push
+  cancel-in-progress: false   # 两次运行撞上时排队，避免同时改状态
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: pip install pandas requests
+      - run: python paper/cloud_push.py
+        env:
+          SERVERCHAN_KEY: ${{ secrets.SERVERCHAN_KEY }}
+      - name: 提交状态
+        run: |
+          git config user.name "paper-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add -A
+          git commit -m "paper state $(date -u +%F)" || echo "无变化"
+          git push
