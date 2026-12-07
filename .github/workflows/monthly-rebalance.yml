@@ -1,0 +1,33 @@
+name: Monthly Rebalance
+
+# Month-end rebalance sheet: 15:45 Beijing (07:45 UTC), Mon-Fri.
+# The script itself checks "is today the last weekday of this month" and exits otherwise.
+on:
+  schedule:
+    - cron: '45 7 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+concurrency:
+  group: monthly-rebalance
+  cancel-in-progress: false
+
+jobs:
+  rebalance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: pip install pandas requests
+      - run: python paper/monthly.py
+        env:
+          SERVERCHAN_KEY: ${{ secrets.SERVERCHAN_KEY }}
+      - name: commit state
+        run: |
+          git config user.name "paper-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add -A
+          git commit -m "rebalance state $(date -u +%F)" || echo "no change"
+          git push
